@@ -10,6 +10,7 @@ androidx-espresso = "3.7.0"
 androidx-lifecycle = "2.11.0-rc01"
 androidx-testExt = "1.3.0"
 composeMultiplatform = "1.11.1"
+composeMultiplatformLifecycle = "2.10.0"
 coil = "3.5.0"
 junit = "4.13.2"
 kermit = "2.1.0"
@@ -20,6 +21,7 @@ ktor = "3.5.1"
 ksp = "2.3.4"
 material3 = "1.11.0-alpha07"
 metro = "1.3.0"
+multiplatform-nav3-ui = "1.1.1"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -39,6 +41,8 @@ compose-material3 = { module = "org.jetbrains.compose.material3:material3", vers
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
+jetbrains-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "multiplatform-nav3-ui" }
+jetbrains-lifecycle-viewmodel-navigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "composeMultiplatformLifecycle" }
 kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
@@ -60,6 +64,10 @@ coil = [
     "coil-compose",
     "coil-compose-core",
     "coil-network-ktor3"
+]
+navigation3 = [
+    "jetbrains-navigation3-ui",
+    "jetbrains-lifecycle-viewmodel-navigation3"
 ]
 ktor = [
     "ktor-client-core",

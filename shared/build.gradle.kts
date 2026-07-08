@@ -53,6 +53,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.kermit)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.bundles.navigation3)
             implementation(libs.kotlinx.datetime)
             implementation(libs.bundles.ktor)
             implementation(libs.metro.viewmodel)

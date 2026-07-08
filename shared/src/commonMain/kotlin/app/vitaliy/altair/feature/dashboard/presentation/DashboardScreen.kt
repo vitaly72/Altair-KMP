@@ -38,6 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 fun DashboardScreen(
     viewModel: DashboardViewModel = metroViewModel(),
     modifier: Modifier = Modifier,
+    onClickDailySpaceMedia: () -> Unit,
 ) {
     val state by viewModel.dailySpaceMediaState.collectAsStateWithLifecycle()
 
@@ -46,6 +47,7 @@ fun DashboardScreen(
         is DashboardUiState.Success -> DailySpaceMediaComponent(
             dailySpaceMedia = (state as DashboardUiState.Success).dailySpaceMedia,
             modifier = modifier,
+            onClickMore = onClickDailySpaceMedia
         )
     }
 }
