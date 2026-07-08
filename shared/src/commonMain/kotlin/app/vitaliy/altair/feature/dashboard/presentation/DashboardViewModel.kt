@@ -2,6 +2,7 @@ package app.vitaliy.altair.feature.dashboard.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.vitaliy.altair.data.repository.LaunchesRepository
 import app.vitaliy.altair.data.repository.NasaRepository
 import app.vitaliy.altair.di.ViewModelKey
 import app.vitaliy.altair.di.scope.AppScope
@@ -21,10 +22,24 @@ import kotlinx.datetime.LocalDate
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 class DashboardViewModel(
     private val nasaRepository: NasaRepository,
+    private val launchesRepository: LaunchesRepository,
 ) : ViewModel() {
 
-    val dailySpaceMediaState: StateFlow<DashboardUiState>
-        field = MutableStateFlow<DashboardUiState>(DashboardUiState.Loading)
+    val dailySpaceMediaState: StateFlow<DailySpaceMediaUiState>
+        field = MutableStateFlow<DailySpaceMediaUiState>(
+            DailySpaceMediaUiState(
+                isLoading = true,
+                dailySpaceMedia = null,
+            )
+        )
+
+    val launchesState: StateFlow<LaunchesUiState>
+        field = MutableStateFlow<LaunchesUiState>(
+            LaunchesUiState(
+                isLoading = true,
+                launches = emptyList(),
+            )
+        )
 
     init {
         viewModelScope.launch {
@@ -35,11 +50,31 @@ class DashboardViewModel(
                     "Fetched daily space media: $dailySpaceMedia"
                 }
 
-                dailySpaceMediaState.value = DashboardUiState.Success(dailySpaceMedia)
+                dailySpaceMediaState.value = DailySpaceMediaUiState(
+                    isLoading = false,
+                    dailySpaceMedia = dailySpaceMedia
+                )
             } catch (_: Exception) {
-                dailySpaceMediaState.value = DashboardUiState.Success(mockDailySpaceMedia)
+                dailySpaceMediaState.value = DailySpaceMediaUiState(
+                    isLoading = false,
+                    dailySpaceMedia = mockDailySpaceMedia
+                )
                 Logger.e(tag = "DashboardViewModel") {
                     "Failed to fetch daily space media"
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            try {
+                val launches = launchesRepository.getUpcomingLaunches()
+                launchesState.value = LaunchesUiState(
+                    isLoading = false,
+                    launches = launches
+                )
+            } catch (_: Exception) {
+                Logger.e(tag = "DashboardViewModel") {
+                    "Failed to fetch upcoming launches"
                 }
             }
         }

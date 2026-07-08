@@ -3,6 +3,7 @@ package app.vitaliy.altair.feature.dashboard.presentation
 import altair.shared.generated.resources.Res
 import altair.shared.generated.resources.daily_space_image
 import altair.shared.generated.resources.ic_arrow_forward_24
+import altair.shared.generated.resources.upcoming_launches
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,26 +14,33 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.vitaliy.altair.domain.model.DailySpaceMedia
+import app.vitaliy.altair.domain.model.LaunchModel
 import coil3.compose.AsyncImage
+import com.revenuecat.placeholder.PlaceholderDefaults
+import com.revenuecat.placeholder.placeholder
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 @Composable
 fun DashboardScreen(
@@ -40,44 +48,35 @@ fun DashboardScreen(
     modifier: Modifier = Modifier,
     onClickDailySpaceMedia: () -> Unit,
 ) {
-    val state by viewModel.dailySpaceMediaState.collectAsStateWithLifecycle()
+    val dailySpaceMediaState by viewModel.dailySpaceMediaState.collectAsStateWithLifecycle()
+    val launchesState by viewModel.launchesState.collectAsStateWithLifecycle()
 
-    when (state) {
-        is DashboardUiState.Loading -> DashboardLoadingComponent(modifier = modifier)
-        is DashboardUiState.Success -> DailySpaceMediaComponent(
-            dailySpaceMedia = (state as DashboardUiState.Success).dailySpaceMedia,
-            modifier = modifier,
-            onClickMore = onClickDailySpaceMedia
-        )
-    }
-}
-
-@Composable
-private fun DashboardLoadingComponent(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        modifier = modifier
+            .fillMaxSize()
+            .padding(start = 16.dp, top = 72.dp, end = 16.dp),
     ) {
-        LoadingIndicator(
-            modifier = Modifier.size(48.dp),
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        DailySpaceMediaComponent(
+            dailySpaceMediaState = dailySpaceMediaState,
+            modifier = Modifier.fillMaxWidth(),
+            onClickDailySpaceMedia = onClickDailySpaceMedia,
+        )
+        Spacer(modifier = Modifier.height(32.dp))
+        LaunchesComponent(
+            launchesState = launchesState,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
 @Composable
 private fun DailySpaceMediaComponent(
-    dailySpaceMedia: DailySpaceMedia,
+    dailySpaceMediaState: DailySpaceMediaUiState,
     modifier: Modifier = Modifier,
-    onClickMore: () -> Unit = {},
+    onClickDailySpaceMedia: () -> Unit = {},
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(start = 16.dp, top = 72.dp, end = 16.dp),
-    ) {
-        Row(modifier = Modifier.clickable(enabled = true, onClick = onClickMore)) {
+    Column(modifier = modifier) {
+        Row(modifier = Modifier.clickable(enabled = true, onClick = onClickDailySpaceMedia)) {
             Text(
                 text = stringResource(Res.string.daily_space_image),
                 style = MaterialTheme.typography.titleLarge,
@@ -93,13 +92,96 @@ private fun DailySpaceMediaComponent(
         }
         Spacer(modifier = Modifier.size(16.dp))
         AsyncImage(
-            model = dailySpaceMedia.url,
-            contentDescription = dailySpaceMedia.title,
+            model = dailySpaceMediaState.dailySpaceMedia?.url,
+            contentDescription = dailySpaceMediaState.dailySpaceMedia?.title,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(245.dp)
-                .clip(RoundedCornerShape(16.dp)),
+                .clip(RoundedCornerShape(16.dp))
+                .placeholder(
+                    enabled = dailySpaceMediaState.isLoading,
+                    highlight = PlaceholderDefaults.shimmer,
+                    shape = RoundedCornerShape(16.dp),
+                ),
             contentScale = ContentScale.Crop,
         )
     }
 }
+
+@Composable
+private fun LaunchesComponent(
+    launchesState: LaunchesUiState,
+    modifier: Modifier = Modifier,
+    onClickLaunches: () -> Unit = {},
+) {
+    Column(modifier = modifier) {
+        Row(modifier = Modifier.clickable(enabled = true, onClick = onClickLaunches)) {
+            Text(
+                text = stringResource(Res.string.upcoming_launches),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Start,
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+            Icon(
+                painter = painterResource(Res.drawable.ic_arrow_forward_24),
+                contentDescription = null,
+                tint = Color.Black,
+            )
+        }
+        Spacer(modifier = Modifier.size(16.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(launchesState.launches, key = { it.id }) { launch ->
+                LaunchComponent(launch = launch)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LaunchComponent(
+    launch: LaunchModel,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.width(220.dp)) {
+        AsyncImage(
+            model = launch.image.thumbnailUrl.ifBlank { launch.image.imageUrl },
+            contentDescription = launch.name,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(124.dp)
+                .clip(RoundedCornerShape(16.dp)),
+            contentScale = ContentScale.Crop,
+        )
+        Spacer(modifier = Modifier.size(8.dp))
+        Text(
+            text = launch.name,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(modifier = Modifier.size(4.dp))
+        Text(
+            text = formatLaunchDate(launch.net),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(modifier = Modifier.size(2.dp))
+        Text(
+            text = launch.status.name,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private fun formatLaunchDate(net: Instant): String {
+    val utcDateTime = net.toLocalDateTime(TimeZone.UTC)
+    return "${utcDateTime.year}-${utcDateTime.monthNumber.twoDigits()}-${utcDateTime.dayOfMonth.twoDigits()} " +
+            "${utcDateTime.hour.twoDigits()}:${utcDateTime.minute.twoDigits()} UTC"
+}
+
+private fun Int.twoDigits(): String = toString().padStart(length = 2, padChar = '0')

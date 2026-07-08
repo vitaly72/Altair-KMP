@@ -1,6 +1,7 @@
 package app.vitaliy.altair.data.di
 
 import app.vitaliy.altair.data.datasource.NasaRemoteDataSource
+import app.vitaliy.altair.data.remote.api.LaunchesApi
 import app.vitaliy.altair.data.remote.api.NasaApi
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
@@ -42,7 +43,6 @@ object DataProviders {
                 Json {
                     encodeDefaults = true
                     ignoreUnknownKeys = true
-                    prettyPrint = true
                     isLenient = true
                 }
             )
@@ -61,6 +61,11 @@ object DataProviders {
     @Provides
     fun providesNasaApi(httpClient: HttpClient): NasaApi {
         return NasaApi(httpClient)
+    }
+
+    @Provides
+    fun providesLaunchApi(httpClient: HttpClient): LaunchesApi {
+        return LaunchesApi(httpClient)
     }
 
     @Provides
