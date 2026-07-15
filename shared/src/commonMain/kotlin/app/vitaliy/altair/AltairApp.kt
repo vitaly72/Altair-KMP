@@ -88,7 +88,9 @@ private fun AltairApp(modifier: Modifier = Modifier) {
                         }
                     }
                     entry<DailySpaceMediaNavKey> { _ ->
-                        DailySpaceMediaScreen()
+                        DailySpaceMediaScreen {
+                            backStack.removeLastOrNull()
+                        }
                     }
                 }
             )

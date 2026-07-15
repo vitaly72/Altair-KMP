@@ -32,11 +32,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.vitaliy.altair.domain.model.LaunchModel
+import app.vitaliy.altair.feature.dailyspacemedia.presentation.DailySpaceMediaUiState
 import coil3.compose.AsyncImage
 import com.revenuecat.placeholder.PlaceholderDefaults
 import com.revenuecat.placeholder.placeholder
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -91,20 +93,34 @@ private fun DailySpaceMediaComponent(
             )
         }
         Spacer(modifier = Modifier.size(16.dp))
-        AsyncImage(
-            model = dailySpaceMediaState.dailySpaceMedia?.url,
-            contentDescription = dailySpaceMediaState.dailySpaceMedia?.title,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(245.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .placeholder(
-                    enabled = dailySpaceMediaState.isLoading,
-                    highlight = PlaceholderDefaults.shimmer,
-                    shape = RoundedCornerShape(16.dp),
-                ),
-            contentScale = ContentScale.Crop,
-        )
+        when (dailySpaceMediaState) {
+            DailySpaceMediaUiState.Loading -> AsyncImage(
+                model = null,
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(245.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .placeholder(
+                        enabled = true,
+                        highlight = PlaceholderDefaults.shimmer,
+                        shape = RoundedCornerShape(16.dp),
+                    ),
+                contentScale = ContentScale.Crop,
+            )
+
+            is DailySpaceMediaUiState.Success -> AsyncImage(
+                model = dailySpaceMediaState.dailySpaceMedia.url,
+                contentDescription = dailySpaceMediaState.dailySpaceMedia.title,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(245.dp)
+                    .clip(RoundedCornerShape(16.dp)),
+                contentScale = ContentScale.Crop,
+            )
+
+            is DailySpaceMediaUiState.Error -> Unit
+        }
     }
 }
 
@@ -180,7 +196,7 @@ private fun LaunchComponent(
 
 private fun formatLaunchDate(net: Instant): String {
     val utcDateTime = net.toLocalDateTime(TimeZone.UTC)
-    return "${utcDateTime.year}-${utcDateTime.monthNumber.twoDigits()}-${utcDateTime.dayOfMonth.twoDigits()} " +
+    return "${utcDateTime.year}-${utcDateTime.month.number.twoDigits()}-${utcDateTime.day.twoDigits()} " +
             "${utcDateTime.hour.twoDigits()}:${utcDateTime.minute.twoDigits()} UTC"
 }
 
