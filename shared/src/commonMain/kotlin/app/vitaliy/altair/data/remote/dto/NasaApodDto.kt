@@ -6,10 +6,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class NasaApodDto(
     @SerialName("date") val date: String,
-    @SerialName("explanation") val explanation: String,
-    @SerialName("hdurl") val hdUrl: String,
-    @SerialName("media_type") val mediaType: String,
-    @SerialName("service_version") val serviceVersion: String,
+    @SerialName("post_id") val postId: Long? = null,
     @SerialName("title") val title: String,
-    @SerialName("url") val url: String,
+    @SerialName("permalink") val permalink: String? = null,
+    @SerialName("media_type") val mediaType: String,
+    @SerialName("explanation") val explanation: String = "",
+    @SerialName("url") val url: String? = null,
+    @SerialName("hdurl") val hdUrl: String? = null,
 )

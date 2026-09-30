@@ -5,16 +5,16 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 
-private const val NASA_API_BASE_URL = "https://api.nasa.gov"
-private const val NASA_API_KEY = "DEMO_KEY"
+private const val APOD_BASE_URL = "https://science.nasa.gov"
 
 class NasaApi(private val httpClient: HttpClient) {
 
     suspend fun getApod(): NasaApodDto {
-        return httpClient.get("$NASA_API_BASE_URL/planetary/apod") {
+        return httpClient.get("$APOD_BASE_URL/wp-json/wp/v2/apod-basic") {
             url {
-                parameters.append("api_key", NASA_API_KEY)
+                parameters.append("page", "1")
+                parameters.append("per_page", "1")
             }
-        }.body()
+        }.body<List<NasaApodDto>>().first()
     }
 }

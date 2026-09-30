@@ -24,10 +24,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.vitaliy.altair.domain.model.DailySpaceMedia
+import app.vitaliy.altair.util.htmlToAnnotatedString
 import coil3.compose.AsyncImage
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -122,6 +125,17 @@ private fun DailySpaceMediaInfoComponent(
     dailySpaceMedia: DailySpaceMedia,
     modifier: Modifier = Modifier,
 ) {
+    val linkColor = MaterialTheme.colorScheme.primary
+    val explanation = remember(dailySpaceMedia.explanation) {
+        htmlToAnnotatedString(
+            html = dailySpaceMedia.explanation,
+            linkStyle = SpanStyle(
+                color = linkColor,
+                textDecoration = TextDecoration.Underline,
+            ),
+        )
+    }
+
     Column(modifier = modifier.padding(top = 16.dp)) {
         Text(
             text = dailySpaceMedia.title,
@@ -131,7 +145,7 @@ private fun DailySpaceMediaInfoComponent(
         )
         Spacer(modifier = Modifier.size(16.dp))
         Text(
-            text = dailySpaceMedia.explanation,
+            text = explanation,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Justify,
         )

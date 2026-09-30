@@ -25,8 +25,9 @@ class NasaRemoteDataSource(private val nasaApiService: NasaApi) {
                 "video" -> SpaceMediaType.Video
                 else -> SpaceMediaType.Unknown
             },
-            url = result.url,
-            hdUrl = result.hdUrl
+            // `url` is now the APOD post page, so the image comes from `hdurl`.
+            url = result.hdUrl ?: result.url.orEmpty(),
+            hdUrl = result.hdUrl,
         )
     }
 
