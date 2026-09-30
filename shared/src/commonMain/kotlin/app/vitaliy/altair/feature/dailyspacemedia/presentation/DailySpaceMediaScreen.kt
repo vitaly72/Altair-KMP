@@ -2,11 +2,8 @@ package app.vitaliy.altair.feature.dailyspacemedia.presentation
 
 import altair.shared.generated.resources.Res
 import altair.shared.generated.resources.daily_space_image
-import altair.shared.generated.resources.ic_arrow_back_24
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,14 +30,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.vitaliy.altair.domain.model.DailySpaceMedia
 import coil3.compose.AsyncImage
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DailySpaceMediaScreen(
     viewModel: DailySpaceMediaViewModel = metroViewModel(),
     modifier: Modifier = Modifier,
-    onClickDailySpaceMedia: () -> Unit,
 ) {
     val dailySpaceMediaState by viewModel.dailySpaceMediaState.collectAsStateWithLifecycle()
 
@@ -55,7 +48,6 @@ fun DailySpaceMediaScreen(
         DailySpaceMediaComponent(
             dailySpaceMediaState = dailySpaceMediaState,
             modifier = Modifier.fillMaxWidth(),
-            onClickDailySpaceMedia = onClickDailySpaceMedia,
         )
     }
 }
@@ -64,16 +56,12 @@ fun DailySpaceMediaScreen(
 private fun DailySpaceMediaComponent(
     dailySpaceMediaState: DailySpaceMediaUiState,
     modifier: Modifier = Modifier,
-    onClickDailySpaceMedia: () -> Unit = {},
 ) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        HeaderView(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onClickDailySpaceMedia,
-        )
+        HeaderView(modifier = Modifier.fillMaxWidth())
 
         Spacer(modifier = Modifier.size(16.dp))
 
@@ -120,24 +108,13 @@ private fun DailySpaceMediaComponent(
 }
 
 @Composable
-private fun HeaderView(
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Row(modifier = modifier.clickable(enabled = true, onClick = onClick)) {
-        Icon(
-            painter = painterResource(Res.drawable.ic_arrow_back_24),
-            contentDescription = null,
-            modifier = Modifier,
-            tint = Color.Black,
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        Text(
-            text = stringResource(Res.string.daily_space_image),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Start,
-        )
-    }
+private fun HeaderView(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(Res.string.daily_space_image),
+        modifier = modifier,
+        style = MaterialTheme.typography.titleLarge,
+        textAlign = TextAlign.Start,
+    )
 }
 
 @Composable

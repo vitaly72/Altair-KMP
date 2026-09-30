@@ -1,4 +1,7 @@
 <resources>
     <string name="daily_space_image">Daily Space Image</string>
     <string name="upcoming_launches">Upcoming Launches</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_media">Media</string>
+    <string name="nav_launches">Launches</string>
 </resources>

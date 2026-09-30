@@ -49,6 +49,7 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = metroViewModel(),
     modifier: Modifier = Modifier,
     onClickDailySpaceMedia: () -> Unit,
+    onClickLaunches: () -> Unit,
 ) {
     val dailySpaceMediaState by viewModel.dailySpaceMediaState.collectAsStateWithLifecycle()
     val launchesState by viewModel.launchesState.collectAsStateWithLifecycle()
@@ -67,6 +68,7 @@ fun DashboardScreen(
         LaunchesComponent(
             launchesState = launchesState,
             modifier = Modifier.fillMaxWidth(),
+            onClickLaunches = onClickLaunches,
         )
     }
 }
